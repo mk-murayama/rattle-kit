@@ -2,10 +2,11 @@
 
 **Build and debug Solana programs in [Rattle](https://rattlesolana.xyz/).** Split token amounts exactly, trace instruction bytes and check an upgrade against the previous program interface. All examples run locally without a wallet or RPC.
 
-[Download ZIP](https://github.com/mk-murayama/rattle-kit/archive/refs/heads/main.zip) · [Gate](gate/) · [Math](math/) · [Wire](wire/) · [Diff](diff/) · [Run the tests](#verify-the-kit)
+[Download ZIP](https://github.com/mk-murayama/rattle-kit/archive/refs/heads/main.zip) · [Throttle](throttle/) · [Gate](gate/) · [Math](math/) · [Wire](wire/) · [Diff](diff/) · [Run the tests](#verify-the-kit)
 
 | What are you working on? | Start here | Requirements |
 | --- | --- | --- |
+| Limiting bursts per Solana slot | [Throttle](throttle/) tracks credits and computes retry delays | Copy one [Rattle module](throttle/bucket.rt) |
 | Tracking 256 one-time tickets in 32 bytes of flags | [Gate](gate/) combines a bitmap, typed accounts and events | Rattle and LiteSVM |
 | Dividing 10 tokens among three people | [Math](math/) gives 3, 3 and 4 with cumulative integer shares | Copy one [Rattle module](math/math.rt) |
 | Finding a malformed instruction | [Wire](wire/) maps byte offsets to argument names and decodes errors | Python 3.10+ |

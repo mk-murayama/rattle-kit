@@ -1,3 +1,8 @@
 diff/sample.js linguist-generated=true
 **/examples/*.json linguist-generated=true
 math/demo.json linguist-generated=true
+throttle/demo.json linguist-generated=true
+gate/gate.json linguist-generated=true
+*.rt text eol=lf
+*.json text eol=lf
+*.sh text eol=lf

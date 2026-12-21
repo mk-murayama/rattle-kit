@@ -1,0 +1,80 @@
+#![dialect(Rust)]
+mod bucket;
+
+#[repr(C)]
+struct Quota {
+    authority: Pubkey,
+    balance: u64,
+    last: u64,
+    capacity: u64,
+    rate: u64,
+}
+
+#[accounts]
+struct New {
+    #[signer]
+    authority: Account,
+    #[init]
+    #[writable]
+    #[signer]
+    quota: Account<Quota>,
+}
+
+#[accounts]
+struct Charge {
+    #[signer]
+    authority: Account,
+    #[writable]
+    #[has_one(authority)]
+    quota: Account<Quota>,
+}
+
+#[accounts]
+struct Quote {}
+
+#[error]
+enum QuotaError {
+    /// A bucket needs positive capacity.
+    ZeroCapacity,
+    /// Invalid input or insufficient credits.
+    Denied,
+}
+
+#[instruction(0)]
+fn create(a: &mut New, capacity: u64, rate: u64) -> u64 {
+    if capacity == 0 { return QuotaError::ZeroCapacity; }
+    let mut i = 0u64;
+    while i < 32 {
+        a.quota.authority[i] = a.authority.key[i];
+        i += 1;
+    }
+    a.quota.balance = capacity;
+    a.quota.last = sol::slot();
+    a.quota.capacity = capacity;
+    a.quota.rate = rate;
+    0
+}
+
+#[instruction(1)]
+fn charge(a: &mut Charge, cost: u64) -> u64 {
+    let now = sol::slot();
+    if let Some(remaining) = bucket::spend(a.quota.balance, a.quota.last, now,
+                                          a.quota.capacity, a.quota.rate, cost) {
+        a.quota.balance = remaining;
+        a.quota.last = now;
+        sol::log_u64(remaining, now, 0, 0, 0);
+        return 0;
+    }
+    QuotaError::Denied
+}
+
+// Read-only calculator for clients and deterministic test vectors.
+// These arguments never touch an account.
+#[instruction(2)]
+fn simulate(a: &Quote, balance: u64, last: u64, now: u64, capacity: u64, rate: u64, cost: u64) -> u64 {
+    let spent = bucket::spend(balance, last, now, capacity, rate, cost);
+    let wait = bucket::wait_slots(balance, capacity, rate, cost);
+    sol::log_u64(spent.is_some() as u64, spent.unwrap_or(0),
+                 wait.is_some() as u64, wait.unwrap_or(0), 0);
+    0
+}

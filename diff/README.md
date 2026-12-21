@@ -45,3 +45,7 @@ Use compiler-generated **rattle/0.1** JSON. Top-level declarations match by name
 Input checks catch common mistakes such as duplicate tags. They do not constitute full schema validation. The tool cannot detect changes to program logic, authorization checks absent from the IDL or the meaning of a field whose declaration stayed the same. Always review migrations and test old clients against the new program.
 
 Independent project. MIT licensed.
+
+### Single-file build
+
+Run `node bundle.js > rattle-diff.html` to embed the CSS, JavaScript and sample in one document. The build computes a content security policy for the embedded assets. There is no CDN or installation step.

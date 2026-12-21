@@ -90,3 +90,11 @@ test("browser example mirrors compiled fixtures", () => {
   const source = fs.readFileSync(__dirname+"/sample.js","utf8");
   assert.deepEqual(JSON.parse(source.trim().slice("const sample = ".length,-1)),[before,after]);
 });
+
+test("single-file build embeds assets with a restrictive policy", () => {
+  const out = spawnSync(process.execPath,["bundle.js"],{cwd:__dirname,encoding:"utf8"});
+  assert.equal(out.status,0);
+  assert.equal(out.stdout.match(/'sha256-/g).length,4);
+  assert.doesNotMatch(out.stdout,/<script src=|<link rel="stylesheet"/);
+  assert.match(out.stdout,/connect-src 'none'/);
+});

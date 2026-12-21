@@ -1,5 +1,6 @@
 """Run the compiled dispatcher in LiteSVM. No network or wallet needed."""
 
+from itertools import pairwise
 from math import isqrt
 from random import Random
 from struct import pack
@@ -97,7 +98,7 @@ for _ in range(500):
     check(5, (x,), isqrt(x))
     cuts = [0, *sorted([y, d]), MAX]
     paid = 0
-    for left, right in zip(cuts, cuts[1:]):
+    for left, right in pairwise(cuts):
         amount = x * right // MAX - x * left // MAX
         check(2, (x, left, right, MAX), amount)
         paid += amount

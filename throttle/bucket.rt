@@ -1,0 +1,26 @@
+// Token bucket with whole credits per slot. There is no fractional carry.
+// Return the remaining balance. The caller commits both balance and last
+// only on Some. A denied request leaves the original checkpoint intact.
+pub fn spend(balance: u64, last: u64, now: u64, capacity: u64, rate: u64, cost: u64) -> Option<u64> {
+    if balance > capacity || now < last || cost == 0 || cost > capacity {
+        return None;
+    }
+    let space = capacity - balance;
+    let refill = (now - last) as u128 * rate as u128;
+    let ready = if refill >= space as u128 {
+        capacity
+    } else {
+        balance + refill as u64
+    };
+    if cost > ready { return None; }
+    Some(ready - cost)
+}
+
+// Earliest additional slots to cover a positive cost from a current balance.
+// None means an invalid request or an unreachable balance.
+pub fn wait_slots(balance: u64, capacity: u64, rate: u64, cost: u64) -> Option<u64> {
+    if balance > capacity || cost == 0 || cost > capacity { return None; }
+    if balance >= cost { return Some(0); }
+    if rate == 0 { return None; }
+    Some(1 + (cost - balance - 1) / rate)
+}
