@@ -140,3 +140,60 @@ class WireTests(unittest.TestCase):
             out = run(*args)
             self.assertEqual(out.returncode, 2)
             self.assertNotIn("Traceback", out.stderr)
+
+
+class AccountTests(unittest.TestCase):
+    def setUp(self):
+        self.codec = Codec(json.loads((ROOT.parent / "gate/gate.json").read_text()))
+        self.tag = bytes(self.codec.accounts["Gate"]["discriminator"])
+
+    def test_account_offsets(self):
+        data = (
+            self.tag
+            + bytes(32)
+            + (256).to_bytes(8, "little")
+            + (1).to_bytes(8, "little")
+            + bytes(31)
+            + b"\x80"
+        )
+        expected = {
+            "authority": "1" * 32,
+            "capacity": 256,
+            "admitted": 1,
+            "seen": {"words": [0, 0, 0, 2**63]},
+        }
+        self.assertEqual(self.codec.account("Gate", data + b"padding"), expected)
+        for wrong in [bytes(88), data[:-1]]:
+            with self.assertRaises(ValueError):
+                self.codec.account("Gate", wrong)
+
+    def test_list_padding(self):
+        layout = {
+            "name": "Set",
+            "discriminator": list(self.tag),
+            "size": 24,
+            "fields": [{"name": "ids", "type": {"list": ["u64", 2]}, "offset": 0}],
+        }
+        c = Codec({"idl": "rattle/0.1", "instructions": [], "accounts": [layout]})
+        tail = bytes(7) + (99).to_bytes(8, "little") + bytes(8)
+        self.assertEqual(c.account("Set", self.tag + b"\x01" + tail), {"ids": [99]})
+        with self.assertRaises(ValueError):
+            c.account("Set", self.tag + b"\x03" + tail)
+
+    def test_event(self):
+        import base64
+
+        tag = next(iter(self.codec.events))
+        raw = tag + bytes(32) + (42).to_bytes(8, "little") + (5).to_bytes(8, "little")
+        payload = base64.b64encode(raw).decode()
+        for prefix in ["", "Program data: "]:
+            self.assertEqual(
+                self.codec.event(prefix + payload),
+                {
+                    "name": "Admitted",
+                    "fields": {"gate": "1" * 32, "ticket": 42, "remaining": 5},
+                },
+            )
+        for wrong in [raw[:-1], raw + b"x", bytes(len(raw))]:
+            with self.assertRaises(ValueError):
+                self.codec.event(base64.b64encode(wrong).decode())

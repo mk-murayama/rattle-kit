@@ -46,7 +46,7 @@ assert codec.decode(data)["args"]["limit"] == 0
 print(codec.inspect(data)[1])  # (offset, field path, hex) rows
 ```
 
-Generate your own JSON with `rattlec build program.rt --idl program.json -o program.so`. Use a trusted native `rattle/0.1` schema. Anchor schemas, account data and transaction envelopes are outside this codec's scope.
+Generate your own JSON with `rattlec build program.rt --idl program.json -o program.so`. Use a trusted native `rattle/0.1` schema. Anchor schemas and transaction envelopes are outside this codec's scope.
 
 | IDL value | Python / JSON representation |
 | --- | --- |
@@ -74,3 +74,9 @@ python3 verify_vm.py
 ```
 
 Independent project. MIT licensed.
+
+### Read accounts and events
+
+The [Gate walkthrough](../gate/) includes an example event. Use `event` with a single base64 payload or a quoted `Program data: ...` log line. Use `account TYPE BASE64` with the raw account bytes encoded in base64. The Python equivalents are `codec.event(log)` and `codec.account("Gate", raw_bytes)`.
+
+The account reader checks the type discriminator and minimum size, then follows explicit field offsets. It supports integers, booleans, pubkeys, fixed bytes, inline layouts, fixed arrays and bounded lists of supported elements. References and custom discriminator overrides are outside its scope. Extra account space is allowed. Check the account owner, transaction success and emitting program separately before trusting data.

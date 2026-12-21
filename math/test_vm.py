@@ -1,4 +1,5 @@
 """Run the compiled dispatcher in LiteSVM. No network or wallet needed."""
+
 from math import isqrt
 from random import Random
 from struct import pack
@@ -48,7 +49,12 @@ def check(tag, args, expected):
     assert not isinstance(out, FailedTransactionMetadata), (tag, args, out)
     peak[tag] = max(peak[tag], out.compute_units_consumed())
     logs = [s for s in out.logs() if s.startswith("Program log:")]
-    assert logs == [f"Program log: {expected:#x}, 0x0, 0x0, 0x0, 0x0"], (tag, args, expected, logs)
+    assert logs == [f"Program log: {expected:#x}, 0x0, 0x0, 0x0, 0x0"], (
+        tag,
+        args,
+        expected,
+        logs,
+    )
 
 
 def ratio(x, y, d):
@@ -62,7 +68,9 @@ if not __debug__:
 failure(invoke(b"\xff", [viewer]), 100)
 failure(invoke(b"\x00", [viewer]), 101)
 failure(invoke(pack("<BQ", 5, 1), []), 2000)
-failure(invoke(pack("<BQ", 5, 1), [AccountMeta(Pubkey.new_unique(), False, False)]), 2002)
+failure(
+    invoke(pack("<BQ", 5, 1), [AccountMeta(Pubkey.new_unique(), False, False)]), 2002
+)
 
 edges = [0, 1, 2, 3, 2**32 - 1, 2**32, 2**63, MAX - 1, MAX]
 for x in edges:

@@ -6,7 +6,6 @@ from solders.litesvm import LiteSVM
 from solders.pubkey import Pubkey
 from solders.transaction import Transaction
 from solders.transaction_metadata import FailedTransactionMetadata
-
 from test_wire import codec, golden, sample
 
 if not __debug__:

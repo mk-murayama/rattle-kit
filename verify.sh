@@ -20,6 +20,10 @@ trap 'rm -rf "$build"' EXIT
     cmp examples/route.json "$build/route.json"
     (cd "$build" && python3 "$OLDPWD/verify_vm.py")
 )
+rattlec build gate/gate.rt --strict -o "$build/gate.so" --idl "$build/gate.json"
+cmp gate/gate.json "$build/gate.json"
+root=$PWD
+(cd "$build" && PYTHONPATH="$root/wire" python3 "$root/gate/test_gate.py")
 for version in before after; do
     rattlec build "diff/examples/$version.rt" --strict -o "$build/$version.so" --idl "$build/$version.json"
     cmp "diff/examples/$version.json" "$build/$version.json"

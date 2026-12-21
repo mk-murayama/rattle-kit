@@ -1,0 +1,77 @@
+#![dialect(Rust)]
+// One signed admission per ticket, up to 256 tickets per gate.
+mod bitmap;
+
+#[repr(C)]
+struct Gate {
+    authority: Pubkey,
+    capacity: u64,
+    admitted: u64,
+    seen: bitmap::Bitmap,
+}
+
+#[accounts]
+struct Open {
+    #[signer]
+    authority: Account,
+    #[signer]
+    #[writable]
+    #[init]
+    gate: Account<Gate>,
+}
+
+#[accounts]
+struct Scan {
+    #[signer]
+    authority: Account,
+    #[writable]
+    #[has_one(authority)]
+    gate: Account<Gate>,
+}
+
+#[error]
+enum GateError {
+    /// Capacity must be between 1 and 256.
+    BadCapacity,
+    /// Ticket numbers start at zero and must be below capacity.
+    OutOfRange,
+    /// This ticket was already scanned.
+    AlreadyAdmitted,
+}
+
+#[event]
+struct Admitted {
+    gate: Pubkey,
+    ticket: u64,
+    remaining: u64,
+}
+
+#[instruction(0)]
+fn open(a: &mut Open, capacity: u64) -> u64 {
+    if capacity == 0 || capacity > 256 {
+        return GateError::BadCapacity;
+    }
+    let mut i = 0u64;
+    while i < 32 {
+        a.gate.authority[i] = a.authority.key[i];
+        i += 1;
+    }
+    a.gate.capacity = capacity;
+    a.gate.admitted = 0;
+    bitmap::clear(a.gate.seen);
+    0
+}
+
+#[instruction(1)]
+fn scan(a: &mut Scan, ticket: u64) -> u64 {
+    if ticket >= a.gate.capacity {
+        return GateError::OutOfRange;
+    }
+    if !bitmap::insert(a.gate.seen, ticket) {
+        return GateError::AlreadyAdmitted;
+    }
+    a.gate.admitted += 1;
+    let remaining = a.gate.capacity - a.gate.admitted;
+    emit!(Admitted { gate: a.gate_info.key, ticket, remaining });
+    0
+}

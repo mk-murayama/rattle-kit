@@ -1,6 +1,7 @@
 """Offline Rattle instruction codec and byte inspector. Python 3.10+."""
 
 import argparse
+import base64
 import json
 import re
 import sys
@@ -182,6 +183,91 @@ class Codec:
         self.types = _index(idl.get("types", []), "name")
         self.errors = _index(idl.get("errors", []), "code")
 
+        self.layouts = _index(idl.get("layouts", []), "name")
+        self.accounts = _index(idl.get("accounts", []), "name")
+        self.events = {}
+        for spec in idl.get("events", []):
+            tag = bytes(spec["discriminator"])
+            if len(tag) != 8 or tag in self.events:
+                raise ValueError("invalid or duplicate event discriminator")
+            self.events[tag] = spec
+
+    def event(self, log):
+        """Read a single Program data line or its base64 payload."""
+        data = base64.b64decode(log.removeprefix("Program data: "), validate=True)
+        if len(data) > LIMIT or data[:8] not in self.events:
+            raise ValueError("unknown or oversized event")
+        spec = self.events[data[:8]]
+        cursor = _Cursor(self.types, data)
+        cursor.pos = 8
+        fields = cursor.fields(spec["name"], spec["fields"], None)
+        if cursor.pos != len(data):
+            raise ValueError("trailing event data")
+        return {"name": spec["name"], "fields": fields}
+
+    def account(self, name, data):
+        """Read a typed account with an 8-byte discriminator and explicit C offsets."""
+        spec = self.accounts[name]
+        if (
+            not isinstance(data, bytes)
+            or len(data) < 8 + spec["size"]
+            or len(data) > LIMIT
+        ):
+            raise ValueError("invalid account size")
+        if data[:8] != bytes(spec["discriminator"]):
+            raise ValueError("wrong account discriminator")
+        cursor = _Cursor({}, data)
+
+        def fields(layout, start, depth):
+            return {
+                f["name"]: value(f["type"], start + f["offset"], depth + 1)
+                for f in layout["fields"]
+            }
+
+        def dimensions(kind):
+            if isinstance(kind, dict):
+                if "defined" in kind:
+                    layout = self.layouts[kind["defined"]]
+                    return layout["size"], layout["align"]
+                if "bytes" in kind:
+                    return kind["bytes"], 1
+            elif kind == "pubkey":
+                return 32, 1
+            elif kind == "bool":
+                return 1, 1
+            elif isinstance(kind, str) and re.fullmatch("[iu](8|16|32|64|128)", kind):
+                width = int(kind[1:]) // 8
+                return width, min(8, width)
+            raise ValueError(f"unsupported account field {kind}")
+
+        def value(kind, start, depth):
+            if depth > 32 or cursor.budget <= 0:
+                raise ValueError("account too complex")
+            cursor.pos = start
+            if isinstance(kind, dict):
+                if "defined" in kind:
+                    cursor.budget -= 1
+                    return fields(self.layouts[kind["defined"]], start, depth)
+                if "array" in kind or "list" in kind:
+                    inner, count = kind.get("array", kind.get("list"))
+                    stride, align = dimensions(inner)
+                    if "list" in kind:
+                        length = cursor.integer("length", "u32", None)
+                        if length > count:
+                            raise ValueError("list exceeds capacity")
+                        count = length
+                        start += max(4, align)
+                    if not 0 <= count <= cursor.budget:
+                        raise ValueError("invalid account array length")
+                    return [
+                        value(inner, start + i * stride, depth + 1)
+                        for i in range(count)
+                    ]
+            dimensions(kind)
+            return cursor.walk("field", kind, None, depth)
+
+        return fields(spec, 8, 0)
+
     def encode(self, name, args):
         spec = self.names[name]
         cursor = _Cursor(self.types)
@@ -224,6 +310,10 @@ def main():
     for name in ["decode", "inspect"]:
         sub.add_parser(name).add_argument("hex")
     sub.add_parser("error").add_argument("code", type=lambda s: int(s, 0))
+    sub.add_parser("event").add_argument("log")
+    account = sub.add_parser("account")
+    account.add_argument("name")
+    account.add_argument("base64")
     sub.add_parser("accounts").add_argument("name")
     try:
         opts = parser.parse_args()
@@ -239,6 +329,12 @@ def main():
             return
         if opts.cmd == "error":
             result = codec.errors[opts.code]
+        elif opts.cmd == "account":
+            result = codec.account(
+                opts.name, base64.b64decode(opts.base64, validate=True)
+            )
+        elif opts.cmd == "event":
+            result = codec.event(opts.log)
         elif opts.cmd == "accounts":
             result = codec.names[opts.name]["accounts"]
         else:
