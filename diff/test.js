@@ -94,6 +94,7 @@ test("browser example mirrors compiled fixtures", () => {
 test("single-file build embeds assets with a restrictive policy", () => {
   const out = spawnSync(process.execPath,["bundle.js"],{cwd:__dirname,encoding:"utf8"});
   assert.equal(out.status,0);
+  assert.equal(out.stdout, require("node:fs").readFileSync(__dirname + "/rattle-diff.html","utf8"));
   assert.equal(out.stdout.match(/'sha256-/g).length,4);
   assert.doesNotMatch(out.stdout,/<script src=|<link rel="stylesheet"/);
   assert.match(out.stdout,/connect-src 'none'/);

@@ -2,7 +2,7 @@
 
 **Build and debug Solana programs in [Rattle](https://rattlesolana.xyz/).** Split token amounts exactly, trace instruction bytes and check an upgrade against the previous program interface. All examples run locally without a wallet or RPC.
 
-[Download ZIP](https://github.com/mk-murayama/rattle-kit/archive/refs/heads/main.zip) · [Throttle](throttle/) · [Gate](gate/) · [Math](math/) · [Wire](wire/) · [Diff](diff/) · [Run the tests](#verify-the-kit)
+[Download the offline viewer](https://github.com/mk-murayama/rattle-kit/raw/refs/heads/main/diff/rattle-diff.html) · [Download ZIP](https://github.com/mk-murayama/rattle-kit/archive/refs/heads/main.zip) · [Throttle](throttle/) · [Gate](gate/) · [Math](math/) · [Wire](wire/) · [Diff](diff/) · [Run the tests](#verify-the-kit)
 
 | What are you working on? | Start here | Requirements |
 | --- | --- | --- |
@@ -14,7 +14,7 @@
 
 ## Try an upgrade review
 
-Download the ZIP, extract it and open **diff/index.html**. The built-in example compares two compiled versions of a small meter program. Try selecting *Breaking* and checking which account now needs a signature. Load your own native IDLs to compare a real change.
+Open **rattle-diff.html** locally, or extract the ZIP and open **diff/index.html**. The built-in example compares two compiled versions of a small meter program. Try selecting *Breaking* and checking which account now needs a signature. Load your own native IDLs to compare a real change.
 
 [![Rattle Diff showing a changed signer, argument width, account layout and a new instruction](diff/preview.png)](diff/)
 

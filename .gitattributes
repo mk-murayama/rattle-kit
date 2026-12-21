@@ -6,3 +6,4 @@ gate/gate.json linguist-generated=true
 *.rt text eol=lf
 *.json text eol=lf
 *.sh text eol=lf
+diff/rattle-diff.html linguist-generated=true text eol=lf

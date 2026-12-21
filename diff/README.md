@@ -6,7 +6,7 @@ Catch changes to a Solana program's public interface before an upgrade. Compare 
 
 ### Browser
 
-Download this directory and open `index.html` in a current browser. Keep the adjacent JS and CSS files together. If local files are restricted, run `python3 -m http.server 9000 --bind 127.0.0.1` here and open http://127.0.0.1:9000. Choose two JSON files up to 2 MiB each. The page compares them locally. Filter by severity or save the complete report as JSON.
+Save [the standalone viewer](https://github.com/mk-murayama/rattle-kit/raw/refs/heads/main/diff/rattle-diff.html) and open it locally. Alternatively, download this directory and open `index.html` in a current browser. Keep the adjacent JS and CSS files together. If local files are restricted, run `python3 -m http.server 9000 --bind 127.0.0.1` here and open http://127.0.0.1:9000. Choose two JSON files up to 2 MiB each. The page compares them locally. Filter by severity or save the complete report as JSON.
 
 ### Terminal
 
