@@ -1,0 +1,55 @@
+#![dialect(Rust)]
+mod math;
+
+#[accounts]
+struct Read {
+    #[signer]
+    viewer: Account,
+}
+
+#[error]
+enum MathError {
+    /// Invalid parameters or result outside u64.
+    Domain,
+}
+
+fn report(value: Option<u64>) -> u64 {
+    if let Some(n) = value {
+        sol::log_u64(n, 0, 0, 0, 0);
+        return 0;
+    }
+    MathError::Domain
+}
+
+#[instruction(0)]
+fn floor(a: &Read, x: u64, y: u64, d: u64) -> u64 {
+    report(math::mul_div_floor(x, y, d))
+}
+
+#[instruction(1)]
+fn ceil(a: &Read, x: u64, y: u64, d: u64) -> u64 {
+    report(math::mul_div_ceil(x, y, d))
+}
+
+#[instruction(2)]
+fn split(a: &Read, total: u64, left: u64, right: u64, weight: u64) -> u64 {
+    report(math::portion(total, left, right, weight))
+}
+
+#[instruction(3)]
+fn unlock(a: &Read, total: u64, start: u64, cliff: u64, end: u64, now: u64, claimed: u64) -> u64 {
+    if let Some(n) = math::vested(total, start, cliff, end, now) {
+        return report(Some(math::available(n, claimed)));
+    }
+    MathError::Domain
+}
+
+#[instruction(4)]
+fn limit(a: &Read, quote: u64, bps: u64) -> u64 {
+    report(math::min_out(quote, bps))
+}
+
+#[instruction(5)]
+fn root(a: &Read, n: u64) -> u64 {
+    report(Some(math::isqrt(n)))
+}

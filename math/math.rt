@@ -1,0 +1,71 @@
+// Integer arithmetic for Rattle on Solana. All outputs use base units.
+// None means the inputs or rounded result are outside the domain.
+
+pub fn mul_div_floor(x: u64, y: u64, divisor: u64) -> Option<u64> {
+    if divisor == 0 { return None; }
+    let product = x as u128 * y as u128;
+    let q = product / divisor as u128;
+    if q > u64::MAX as u128 { return None; }
+    Some(q as u64)
+}
+
+pub fn mul_div_ceil(x: u64, y: u64, divisor: u64) -> Option<u64> {
+    if divisor == 0 { return None; }
+    let product = x as u128 * y as u128;
+    // Even MAX64 squared plus MAX64 - 1 fits in u128.
+    let q = (product + (divisor - 1) as u128) / divisor as u128;
+    if q > u64::MAX as u128 { return None; }
+    Some(q as u64)
+}
+
+// Split a total by cumulative weights. Adjacent intervals telescope,
+// so the last interval receives the remaining dust.
+pub fn portion(total: u64, left: u64, right: u64, weight: u64) -> Option<u64> {
+    if weight == 0 || left > right || right > weight { return None; }
+    let before = total as u128 * left as u128 / weight as u128;
+    let after = total as u128 * right as u128 / weight as u128;
+    Some((after - before) as u64)
+}
+
+// A cliff is a gate. At the cliff, accrual since start becomes available.
+pub fn vested(total: u64, start: u64, cliff: u64, end: u64, now: u64) -> Option<u64> {
+    if start >= end || cliff < start || cliff > end { return None; }
+    if now < cliff { return Some(0); }
+    if now >= end { return Some(total); }
+    mul_div_floor(total, now - start, end - start)
+}
+
+// Inclusive lower bound for a quote with a basis point tolerance.
+// Round up so even a one-unit quote respects the stated tolerance.
+pub fn min_out(quote: u64, bps: u64) -> Option<u64> {
+    if bps > 10_000 { return None; }
+    mul_div_ceil(quote, 10_000 - bps, 10_000)
+}
+
+#[total]
+pub fn available(earned: u64, claimed: u64) -> u64
+    ensures exhausted { claimed >= earned → result == 0 }
+    ensures conservation { claimed < earned → result + claimed == earned }
+{
+    if earned > claimed { earned - claimed } else { 0 }
+}
+
+#[total]
+fn midpoint(lo: u64, hi: u64) -> u64
+    requires ordered { lo <= hi }
+    ensures floor { result * 2 <= lo + hi }
+    ensures tight { lo + hi < result * 2 + 2 }
+{
+    lo + (hi - lo) / 2
+}
+
+// Search [0, 2^32). Even the largest candidate squares in u64.
+pub fn isqrt(n: u64) -> u64 {
+    let mut lo: u64 = 0;
+    let mut hi: u64 = 4_294_967_296;
+    while hi - lo > 1 {
+        let mid = midpoint(lo, hi);
+        if mid * mid <= n { lo = mid; } else { hi = mid; }
+    }
+    lo
+}
