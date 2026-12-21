@@ -1,5 +1,7 @@
 # Rattle Wire
 
+> This is the original Rattle Kit snapshot. [Get Rattle Wire 1.0 and its documentation](https://github.com/mk-murayama/rattle-wire) in the standalone repository.
+
 **Which argument owns byte 15?** Encode, decode and inspect Solana instruction data with the native [Rattle IDL](https://github.com/RattleSolana/rattlec/blob/eee9c6df9c64ac21383cff5d95dbcc9b195991e5/docs/IDL.md). One Python file. No dependencies, wallet or RPC.
 
 ### Try it in a terminal
