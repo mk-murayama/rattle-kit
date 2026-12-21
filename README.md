@@ -2,7 +2,7 @@
 
 **Build and debug Solana programs in [Rattle](https://rattlesolana.xyz/).** Split token amounts exactly, trace instruction bytes and check an upgrade against the previous program interface. All examples run locally without a wallet or RPC.
 
-[Download the offline viewer](https://github.com/mk-murayama/rattle-diff/raw/refs/tags/v1.0.0/rattle-diff.html) · [Download ZIP](https://github.com/mk-murayama/rattle-kit/archive/refs/heads/main.zip) · [Throttle](throttle/) · [Gate](gate/) · [Math](math/) · [Wire](https://github.com/mk-murayama/rattle-wire) · [Diff](https://github.com/mk-murayama/rattle-diff) · [Run the tests](#verify-the-kit)
+[Download the offline viewer](https://github.com/mk-murayama/rattle-diff/raw/refs/heads/main/rattle-diff.html) · [Download ZIP](https://github.com/mk-murayama/rattle-kit/archive/refs/heads/main.zip) · [Throttle](throttle/) · [Gate](gate/) · [Math](math/) · [Wire](https://github.com/mk-murayama/rattle-wire) · [Diff](https://github.com/mk-murayama/rattle-diff) · [Run the tests](#verify-the-kit)
 
 | What are you working on? | Start here | Requirements |
 | --- | --- | --- |
@@ -14,7 +14,7 @@
 
 ## Standalone tools
 
-[**Rattle Wire 1.0**](https://github.com/mk-murayama/rattle-wire) builds unsigned Solana instructions from Python and reads typed accounts and events. [**Rattle Diff 1.0**](https://github.com/mk-murayama/rattle-diff) compares Rattle or Anchor interfaces and exports Markdown and JSON. Follow their repositories for new releases and issue reports.
+[**Rattle Wire 1.0**](https://github.com/mk-murayama/rattle-wire) builds unsigned Solana instructions from Python and reads typed accounts and events. [**Rattle Diff**](https://github.com/mk-murayama/rattle-diff) compares Rattle, modern Anchor or legacy Anchor interfaces and exports Markdown and JSON. Follow their repositories for new releases and issue reports.
 
 This kit retains the original Wire and Diff snapshots for existing scripts, reproducible examples and offline tests. The commands below exercise those snapshots.
 

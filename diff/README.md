@@ -1,6 +1,6 @@
 # Rattle Diff
 
-> This is the original Rattle Kit snapshot. [Get Rattle Diff 1.0 and its documentation](https://github.com/mk-murayama/rattle-diff) in the standalone repository.
+> This is the original Rattle Kit snapshot. [Get Rattle Diff and its documentation](https://github.com/mk-murayama/rattle-diff) in the standalone repository.
 
 Catch changes to a Solana program's public interface before an upgrade. Compare two native Rattle IDLs in your browser or a CI job. Both use [the same comparison code](diff.js) and have zero package dependencies.
 
